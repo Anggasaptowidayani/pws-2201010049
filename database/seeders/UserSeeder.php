@@ -9,7 +9,6 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // forceCreate: role sengaja tidak ada di #[Fillable], jadi diisi lewat sini
         User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin@example.com',
