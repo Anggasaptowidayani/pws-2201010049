@@ -18,20 +18,37 @@ Route::prefix('auth')->group(function () {
     });
 });
 
-// Province: wajib login
+// Semua endpoint wilayah: wajib login (tanpa token = 401)
 Route::middleware('auth:api')->group(function () {
-    // Semua user yang login boleh membaca
+
+    // Membaca: semua user yang login (user, operator, admin)
     Route::apiResource('provinces', ProvinceController::class)
         ->only(['index', 'show']);
+    Route::get('provinces/{province}/cities', [CityController::class, 'byProvince']);
+    Route::apiResource('cities', CityController::class)
+        ->only(['index', 'show']);
+    Route::get('cities/{city}/districts', [DistrictController::class, 'byCity']);
+    Route::apiResource('districts', DistrictController::class)
+        ->only(['index', 'show']);
 
-    // Hanya admin yang boleh menulis
+    // Province: menulis hanya admin
     Route::apiResource('provinces', ProvinceController::class)
         ->except(['index', 'show'])
         ->middleware('can:manage-provinces');
-});
 
-// City dan District (dari Tugas 1 & 2): tidak diubah, tetap terbuka
-Route::get('provinces/{province}/cities', [CityController::class, 'byProvince']);
-Route::apiResource('cities', CityController::class);
-Route::get('cities/{city}/districts', [DistrictController::class, 'byCity']);
-Route::apiResource('districts', DistrictController::class);
+    // City dan District: menulis untuk admin dan operator
+    Route::middleware('can:manage-regions')->group(function () {
+        Route::apiResource('cities', CityController::class)
+            ->except(['index', 'show']);
+        Route::apiResource('districts', DistrictController::class)
+            ->except(['index', 'show']);
+    });
+
+    // Restore: hanya admin
+    Route::middleware('can:restore-regions')->group(function () {
+        Route::post('cities/{id}/restore', [CityController::class, 'restore'])
+            ->whereNumber('id');
+        Route::post('districts/{id}/restore', [DistrictController::class, 'restore'])
+            ->whereNumber('id');
+    });
+});

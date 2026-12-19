@@ -56,4 +56,17 @@ class DistrictController extends Controller
         $district->delete();
         return response()->noContent(); // 204
     }
+    public function restore(int $id)
+    {
+    $district = District::onlyTrashed()->findOrFail($id);
+
+    // city() otomatis mengabaikan kota yang terhapus
+    if ($district->city()->doesntExist()) {
+        return response()->json(['message' => 'City is deleted.'], 409);
+    }
+
+    $district->restore();
+
+    return new DistrictResource($district->load('city'));
+    }
 }
