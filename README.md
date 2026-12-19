@@ -32,3 +32,29 @@ Nomor provinsi = 11 + 1 = **12 → Jawa Barat** (kode 32)
 | POST | /api/districts | Tambah kecamatan |
 | PUT/PATCH | /api/districts/{district} | Ubah kecamatan |
 | DELETE | /api/districts/{district} | Hapus kecamatan (soft delete) |
+## Tugas 3: Autentikasi JWT dan Hak Akses
+
+### Akun uji
+| Email | Password | Role |
+|---|---|---|
+| admin@example.com | admin123 | admin |
+| operator@example.com | operator123 | operator |
+| user@example.com | user123 | user |
+
+### Tabel hak akses
+| Endpoint | Tanpa token | user | operator | admin |
+|---|---|---|---|---|
+| GET semua endpoint provinces, cities, districts | 401 | 200 | 200 | 200 |
+| POST, PUT, PATCH, DELETE /api/provinces | 401 | 403 | 403 | boleh |
+| POST, PUT, PATCH, DELETE /api/cities dan /api/districts | 401 | 403 | boleh | boleh |
+| POST /api/cities/{id}/restore dan /api/districts/{id}/restore | 401 | 403 | 403 | boleh |
+
+### Contoh respons restore berhasil (200)
+POST /api/cities/5/restore (token admin)
+
+(tempel respons asli dari Postman di sini)
+
+### Contoh respons restore ditolak (409)
+POST /api/cities/6/restore (token admin, provinsi induk sudah dihapus)
+
+{ "message": "Province is deleted." }
