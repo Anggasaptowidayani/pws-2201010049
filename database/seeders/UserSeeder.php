@@ -9,24 +9,26 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::firstOrNew([
-            'email' => 'admin@example.com'
-        ]);
-
-        $admin->forceFill([
+        // forceCreate: role sengaja tidak ada di #[Fillable], jadi diisi lewat sini
+        User::forceCreate([
             'name' => 'Admin',
+            'email' => 'admin@example.com',
             'password' => 'admin123',
             'role' => 'admin',
-        ])->save();
-
-        $user = User::firstOrNew([
-            'email' => 'user@example.com'
         ]);
 
-        $user->forceFill([
+        User::forceCreate([
+            'name' => 'Operator',
+            'email' => 'operator@example.com',
+            'password' => 'operator123',
+            'role' => 'operator',
+        ]);
+
+        User::forceCreate([
             'name' => 'Mahasiswa',
+            'email' => 'user@example.com',
             'password' => 'user123',
             'role' => 'user',
-        ])->save();
+        ]);
     }
 }

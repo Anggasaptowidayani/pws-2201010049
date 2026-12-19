@@ -38,8 +38,10 @@ class ProvinceController extends Controller
 
     public function destroy(Province $province)
     {
-        abort_if($province->cities()->exists(), 409, 'Province still has cities.');
-        
+        if ($province->cities()->exists()) {
+            return response()->json(['message' => 'Province still has cities.'], 409);
+        }
+
         $province->delete();
 
         return response()->noContent();
